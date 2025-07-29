@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ nota.titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm bg-dark text-light">
+            <div class="card-header bg-dark text-light d-flex justify-content-between align-items-center">
+                <h3 class="h5 mb-0" id="note-title">{{ nota.titulo }}</h3>
+                <div>
+                    <button id="ttsButton" class="btn btn-sm btn-info">
+                        <i class="bi bi-play-circle"></i> Ouvir Nota Completa
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="mb-4 p-3 bg-light rounded text-dark" id="note-content">
+                    {{ nota.conteudo|linebreaks }}
+                </div>
+                
+                <!-- Player de áudio para fallback -->
+                <div id="audio-player-container" class="mt-3" style="display: none;">
+                    <audio id="audio-player" controls class="w-100"></audio>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ttsButton = document.getElementById('ttsButton');
+    const noteTitle = document.getElementById('note-title').textContent;
+    const noteContent = document.getElementById('note-content').textContent;
+    const fullText = `${noteTitle}. ${noteContent}`.substring(0, 10000); // Limite de caracteres
+
+    // Formata o texto para leitura (remove múltiplos espaços e quebras)
+    const formattedText = fullText.replace(/\s+/g, ' ').trim();
+
+    ttsButton.addEventListener('click', async function() {
+        await lerTextoCompleto(formattedText, this);
+    });
+});
+
+/**
+ * Hierarquia de métodos para leitura do texto
+ * 1. Tentativa com Web Speech API nativa
+ * 2. Fallback para ResponsiveVoice
+ * 3. Fallback para API de backend
+ */
+async function lerTextoCompleto(texto, botao) {
+    // Mostra estado de carregamento
+    const originalHTML = botao.innerHTML;
+    botao.disabled = true;
+    botao.innerHTML = '<i class="bi bi-hourglass"></i> Preparando...';
+
+    // 1. Tentativa com Web Speech API
+    if ('speechSynthesis' in window) {
+        try {
+            await lerComTTSNativo(texto, botao);
+            return;
+        } catch (error) {
+            console.log('Falha no TTS nativo, tentando fallback...', error);
+        }
+    }
+
+    // 2. Tentativa com ResponsiveVoice
+    if (typeof responsiveVoice !== 'undefined') {
+        try {
+            await lerComResponsiveVoice(texto, botao);
+            return;
+        } catch (error) {
+            console.log('Falha no ResponsiveVoice, tentando fallback...', error);
+        }
+    }
+
+    // 3. Tentativa com API de backend
+    try {
+        await lerComBackend(texto, botao);
+    } catch (error) {
+        // Fallback final
+        botao.innerHTML = originalHTML;
+        botao.disabled = false;
+        alert('Não foi possível ler a nota. Copie o texto para outro aplicativo.');
+        console.error('Todos os métodos falharam:', error);
+    }
+}
+
+// Método 1: Web Speech API Nativa
+function lerComTTSNativo(texto, botao) {
+    return new Promise((resolve, reject) => {
+        const utterance = new SpeechSynthesisUtterance(texto);
+        utterance.lang = 'pt-BR';
+        utterance.rate = 0.9;
+
+        utterance.onstart = () => {
+            botao.innerHTML = '<i class="bi bi-pause-circle"></i> Ouvindo...';
+            botao.disabled = false;
+        };
+
+        utterance.onend = () => {
+            botao.innerHTML = '<i class="bi bi-play-circle"></i> Ouvir Novamente';
+            resolve();
+        };
+
+        utterance.onerror = (event) => {
+            reject(event.error);
+        };
+
+        window.speechSynthesis.speak(utterance);
+    });
+}
+
+// Método 2: ResponsiveVoice
+function lerComResponsiveVoice(texto, botao) {
+    return new Promise((resolve, reject) => {
+        if (typeof responsiveVoice === 'undefined') {
+            reject('ResponsiveVoice não carregado');
+            return;
+        }
+
+        responsiveVoice.speak(texto, "Portuguese Female", {
+            rate: 0.85,
+            onstart: () => {
+                botao.innerHTML = '<i class="bi bi-pause-circle"></i> Ouvindo...';
+                botao.disabled = false;
+            },
+            onend: () => {
+                botao.innerHTML = '<i class="bi bi-play-circle"></i> Ouvir Novamente';
+                resolve();
+            },
+            onerror: () => {
+                reject('Erro no ResponsiveVoice');
+            }
+        });
+    });
+}
+
+// Método 3: API de Backend
+async function lerComBackend(texto, botao) {
+    try {
+        const response = await fetch('/api/gerar-audio/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ text: texto.substring(0, 5000) }) // Limite para o backend
+        });
+
+        if (!response.ok) throw new Error('Erro na API');
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audioPlayer = document.getElementById('audio-player');
+        const playerContainer = document.getElementById('audio-player-container');
+
+        audioPlayer.src = audioUrl;
+        playerContainer.style.display = 'block';
+        
+        botao.innerHTML = '<i class="bi bi-play-circle"></i> Ouvir Novamente';
+        botao.disabled = false;
+
+        return new Promise((resolve) => {
+            audioPlayer.onended = resolve;
+            audioPlayer.play();
+        });
+    } catch (error) {
+        throw error;
+    }
+}
+
+// Carrega ResponsiveVoice se necessário
+if (typeof responsiveVoice === 'undefined') {
+    const script = document.createElement('script');
+    script.src = 'https://code.responsivevoice.org/responsivevoice.js';
+    document.head.appendChild(script);
+}
+</script>
+{% endblock %}

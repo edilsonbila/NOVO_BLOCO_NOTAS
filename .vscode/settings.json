@@ -1,0 +1,14 @@
+{
+    "cSpell.words": [
+        "ASGI",
+        "autoreloader",
+        "bloco",
+        "djangoprojects",
+        "EADDRINUSE",
+        "EADDRNOTAVAIL",
+        "Edilson",
+        "notas",
+        "nothreading"
+    ],
+    "python.analysis.extraPaths": ["./BLOCO_NOTAS"]
+}

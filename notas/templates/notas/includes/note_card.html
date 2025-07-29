@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Notas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="bi bi-journal-text me-2"></i> Todas as Notas
+    </h1>
+    
+    <form method="get" class="d-flex" role="search" aria-label="Buscar notas">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Buscar..." value="{{ request.GET.q }}">
+            <button class="btn btn-outline-secondary" type="submit">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for nota in notas %}
+    <div class="col">
+        <div class="card note-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="note-title mb-0">{{ nota.titulo }}</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary border-0" 
+                                type="button" 
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Ações">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'notas:editar' nota.pk %}">
+                                    <i class="bi bi-pencil me-2"></i> Editar
+                                </a>
+                            </li>
+                            <li>
+                                <button class="dropdown-item text-danger" 
+                                        onclick="confirmDelete({{ nota.pk }}, '{{ nota.titulo|escapejs }}')">
+                                    <i class="bi bi-trash me-2"></i> Excluir
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <p class="card-text text-muted mb-3">
+                    {{ nota.conteudo|truncatechars:150 }}
+                </p>
+                
+                <div class="d-flex align-items-center">
+                    <small class="text-muted me-3">
+                        <i class="bi bi-calendar me-1"></i>
+                        {{ nota.ultima_edicao|date:"d/m/Y" }}
+                    </small>
+                    {% if nota.audio_gerado %}
+                    <small class="text-success" title="Áudio gerado">
+                        <i class="bi bi-mic-fill"></i>
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
+                <button class="btn btn-sm btn-tts"
+                        onclick="ttsController.togglePlay('{{ nota.titulo|escapejs }}. {{ nota.conteudo|striptags|escapejs }}', this)">
+                    <i class="bi bi-play-circle"></i> Ouvir
+                </button>
+                <a href="{% url 'notas:detalhe' nota.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i> Ver
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-info-circle-fill display-4 mb-3"></i>
+            <h3>Nenhuma nota encontrada</h3>
+            <p class="mb-0">
+                {% if request.GET.q %}
+                Sua busca por "<strong>{{ request.GET.q }}</strong>" não retornou resultados.
+                {% else %}
+                Você ainda não criou nenhuma nota.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-5" aria-label="Paginação das notas">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            {% if page_obj.number == num %}
+            <span class="page-link">{{ num }}</span>
+            {% else %}
+            <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

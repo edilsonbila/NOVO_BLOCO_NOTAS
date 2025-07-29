@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_pagina }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm bg-dark text-light border-light rounded">
+            <div class="card-header bg-dark text-light">
+                <h3 class="h5 mb-0"><i class="bi bi-pencil-square"></i> {{ titulo_pagina }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.titulo.id_for_label }}" class="form-label fw-bold text-light">
+                            Título
+                        </label>
+                        {{ form.titulo }}
+                        {% if form.titulo.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.titulo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.conteudo.id_for_label }}" class="form-label fw-bold text-light">
+                            Conteúdo
+                        </label>
+                        {{ form.conteudo }}
+                        {% if form.conteudo.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.conteudo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% if nota %}{% url 'notas:detalhe' nota.pk %}{% else %}{% url 'notas:lista' %}{% endif %}" 
+                           class="btn btn-outline-secondary text-light">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        
+                        <div class="btn-group">
+                            <button type="submit" name="gerar_audio" class="btn btn-info">
+                                <i class="bi bi-mic"></i> Salvar com Áudio
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Salvar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para o Dark Mode */
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+.card.bg-dark {
+    background-color: #333333; /* Cor escura para o cartão */
+    border-radius: 10px; /* Bordas arredondadas */
+}
+
+.card-header.bg-dark {
+    background-color: #222222; /* Cabeçalho mais escuro */
+    border-radius: 10px 10px 0 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Campos de texto e input */
+textarea.form-control, input.form-control {
+    background-color: #444444; /* Fundo mais escuro para os campos */
+    border: 1px solid #555555; /* Borda suave */
+    color: #e0e0e0; /* Cor de texto clara */
+    border-radius: 8px;
+}
+
+textarea.form-control:focus, input.form-control:focus {
+    border-color: #007bff; /* Cor de borda azul quando em foco */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Efeito de foco azul */
+}
+
+.form-label {
+    color: #f1f1f1; /* Cor clara para rótulos */
+}
+
+/* Botões */
+.btn-info {
+    background-color: #1e90ff; /* Cor azul para o botão de áudio */
+    border-color: #1c7ed6;
+}
+
+.btn-info:hover {
+    background-color: #1c7ed6;
+}
+
+.btn-primary {
+    background-color: #007bff; /* Cor principal para o botão salvar */
+    border-color: #0069d9;
+}
+
+.btn-primary:hover {
+    background-color: #0069d9;
+}
+
+/* Botão de cancelamento */
+.btn-outline-secondary {
+    color: #d1d1d1;
+    border-color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #5a6268;
+    color: white;
+}
+
+/* Texto de erro */
+.text-danger {
+    color: #f8d7da;
+}
+
+/* Ajustando o botão de salvar com áudio */
+.btn-group .btn {
+    margin-left: 10px;
+}
+
+/* Estilo para a navegação */
+a.btn {
+    color: #ffffff;
+}
+
+a.btn:hover {
+    background-color: #6c757d;
+    color: white;
+}
+</style>
+
+<script>
+// Adiciona classes Bootstrap aos campos automaticamente
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        if (!input.classList.contains('form-control')) {
+            input.classList.add('form-control');
+        }
+    });
+});
+</script>
+
+{% endblock %}

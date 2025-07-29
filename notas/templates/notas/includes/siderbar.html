@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Notas</title>
+    <!-- Link para o CSS (se necessário) -->
+    <link rel="stylesheet" href="caminho/para/o/estilo.css">
+    <!-- Outros links, como para o Bootstrap ou fontes externas -->
+</head>
+<body>
+    <div class="sidebar bg-white p-3 border-end">
+        <h5 class="d-flex align-items-center">
+            <i class="bi bi-journal me-2"></i> Notas
+        </h5>
+        
+        <div class="list-group mt-3">
+            {% for note in recent_notes %}
+                {% include 'notas/includes/note_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

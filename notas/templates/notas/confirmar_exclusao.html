@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Exclusão{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3 class="h5 mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i> Confirmar Exclusão
+                </h3>
+            </div>
+            <div class="card-body text-center">
+                <p class="lead">Você está prestes a excluir permanentemente:</p>
+                <h4 class="text-danger mb-4">{{ nota.titulo }}</h4>
+                <p class="text-muted">
+                    <i class="bi bi-calendar me-1"></i>
+                    Criada em: {{ nota.data_criacao|date:"d/m/Y" }}
+                </p>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'notas:detalhe' nota.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Confirmar Exclusão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

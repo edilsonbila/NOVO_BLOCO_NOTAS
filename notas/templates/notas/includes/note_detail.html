@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="note-editor">
+    <!-- Barra de ferramentas -->
+    {% include 'notas/includes/editor_toolbar.html' %}
+    
+    <!-- Título da Nota -->
+    <input 
+        type="text" 
+        class="note-title w-100" 
+        placeholder="Título da nota..."
+        value="{{ nota.titulo }}"
+        aria-label="Título da nota"
+    >
+    
+    <!-- Conteúdo (suporta Markdown) -->
+    <div 
+        class="note-content" 
+        contenteditable="true"
+        data-placeholder="Comece a escrever ou digite '/' para comandos..."
+        aria-label="Conteúdo da nota"
+    >
+        {{ nota.conteudo|safe }}
+    </div>
+</div>
+
+<!-- Barra de status -->
+<div class="d-flex justify-content-between mt-3 text-muted">
+    <small>Modificado em: {{ nota.ultima_edicao|date:"d/m/Y H:i" }}</small>
+    <small>
+        <i class="bi bi-clock-history"></i> Histórico
+        <i class="bi bi-share ms-3"></i> Compartilhar
+    </small>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Exemplo de interação com o editor
+document.querySelector('.note-content').addEventListener('keydown', function(e) {
+    if (e.key === '/') {
+        // Abre menu de formatação (como no Notion)
+        console.log('Abrir menu de formatação');
+    }
+});
+</script>
+{% endblock %}
